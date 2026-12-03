@@ -1,4 +1,33 @@
+<<<<<<< HEAD
 print(f'Becca says hi :)')
+=======
+'''
+Lab 5 Groundwater Flow model for CLIMATE410 F26
+IMPORTANT DISCLAIMER:
+    This script loads a 'python pickel' file for the
+    calculated flow times. Please make sure to update the filepath such that
+    the 'k_time_values.pkl' is able to open (if you wish to plot the times).
+
+    Update the variable directly under this comment section to open the file based
+    on your current directory.
+'''
+filepathname = 'k_time_values.pkl'
+'''
+    This script is used to calculate the contamination time for a dioxane plume
+    into a groundwater well.
+
+    The main function here is 'get_trajectory' which calculates the path a plume
+    starts at a given location and runs until it exits the domain or enters the
+    ground water well.
+
+    The first portion of the code sets up a 2D grid of hydropotential values
+    calculated from known well hydropotentials. The boundaries are linearly
+    interpolated and then the interior values are calculated using a
+    solve function.
+
+
+'''
+>>>>>>> d425133 (updated filename and such)
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -8,7 +37,6 @@ from shapely.geometry import Point
 from shapely.geometry.polygon import Polygon
 from shapely.plotting import plot_polygon
 from scipy.interpolate import RegularGridInterpolator
-import pylab as p
 from scipy.interpolate import interp1d
 from scipy.sparse import spdiags
 from scipy.sparse.linalg import spsolve
@@ -100,6 +128,7 @@ Dyy = spdiags(y_Kform, [0, -1, 1], Ny, Ny) / y_grid_size**2
 
 # combine the x and y matrices to have the spatial 'center' difference (2D)
 L = (sp.kron(sp.eye(Nx), Dyy) + sp.kron(Dxx, sp.eye(Ny)))
+
 if DEBUG:
     plt.spy(L)
     plt.show()
@@ -170,14 +199,11 @@ ax.yaxis.set_major_formatter(m2km)
 ax.set_title("Flow Direction")
 plt.show()
 
-
-
 well_locs = [
             (7000,0), (8000,0), (9000,0),
             (10000,0), (11000,0), (12000,0),
             (13000,0), (14000,0), (15000,0)
 ]
-
 
 def get_trajectory(K, dt, init_loc = (2500, 7500), ground_water_well = well_locs ):
     '''
@@ -211,7 +237,7 @@ def get_trajectory(K, dt, init_loc = (2500, 7500), ground_water_well = well_locs
     curr_u = -(K * head_x_grad * dZ)
     curr_v = -(K * head_y_grad * dZ)
 
-    print(f"{curr_u.shape, y.shape, x.shape}")
+    #print(f"{curr_u.shape, y.shape, x.shape}")
     # put the u,v values onto the regular X,Y grid
     u_interpolator = RegularGridInterpolator( (y, x), curr_u)
     v_interpolator = RegularGridInterpolator( (y, x), curr_v)
@@ -259,12 +285,15 @@ def get_time_estimates():
         traj, tempx, tempy = get_trajectory( K = k, dt = dt)
         curr_time = traj.size * dt
         times.append(curr_time)
-    with open('k_time_values.pkl', 'wb') as file:
+    with open(filepathname, 'wb') as file:
         pickle.dump([ks, times],file)
 
+
+# UNCOMMENT TO CALCULATE THE TIMES AS A FUNCTION OF K
+# dZ is 1m!
 #get_time_estimates()
 
-with open('k_time_values.pkl', 'rb') as file:
+with open(filepathname, 'rb') as file:
     ks, times = pickle.load(file)
 
 times = np.array(times) * (1 / 60) * (1 / 60) * (1 / 24) * (1 / 365) # seconds -> years
@@ -288,13 +317,12 @@ ax.legend(markerscale = 0.8)
 plt.show()
 
 
-
 fig, ax = plt.subplots(1, 1)
 ax.set_title("Dioxane Plume Trajectory")
 ax.set_ylabel("Northing (km)")
 ax.set_xlabel("Easting (km)")
 # change the axes from km to m
-#https://stackoverflow.com/questions/70434054/linearly-scale-axes-from-kilometers-to-meters-for-all-plots-in-matplotlib
+# https://stackoverflow.com/questions/70434054/linearly-scale-axes-from-kilometers-to-meters-for-all-plots-in-matplotlib
 ax.xaxis.set_major_formatter(m2km)
 ax.yaxis.set_major_formatter(m2km)
 traj, X_speed, Y_speed = get_trajectory( K = 0.2, dt = dt)
@@ -307,7 +335,7 @@ ax.plot(traj[0,0], traj[0, 1], label = 'Start',
 well_poly = Polygon([(7000, 0), (7000, 10), (15000, 10), (15000, 0)])
 plot_polygon(well_poly, ax = ax, label = 'Ground Water Well',
             color = 'White', add_points=False,
-            linestyle = 'dashed',
+            linestyle = 'dotted', linewidth = 4,
             zorder = 5)
 ax.legend()
 plt.show()
