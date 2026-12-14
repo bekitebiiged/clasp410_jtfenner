@@ -162,7 +162,7 @@ for curr_dt in dt_range:
     curr_r = r_0
     # calculate the droplet for each time in the timeseries
     for time in timeline:
-        curr_rate = dr_dt(curr_r, G = G, S = S)
+        curr_rate = dr_dt(t=0, r= curr_r, G = G, S = S)
         next_r = euler_step(curr_r, dr_dt = curr_rate, dt = curr_dt)
         curr_r = next_r
     if DEBUG:
@@ -250,7 +250,7 @@ time_thirdorder = np.arange(0, len(radii_thirdorder), dt)
 # plot the different solver solutions
 plt.plot(time_thirdorder, radii_thirdorder, label = 'Third Order')
 plt.plot(rk45_solve.t, rk45_solve.y[0,:], label = 'RK45')
-plt.plot(time, radii, label = 'Euler')
+plt.plot(np.arange(0, len(radii), dt), radii, label = 'Euler')
 plt.title("Droplet Growth Estimates using Various Solvers")
 plt.xlabel("Time Elapsed ($s$)")
 plt.ylabel("Droplet Radius ($\\mu m$)")
